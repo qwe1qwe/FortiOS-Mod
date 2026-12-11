@@ -8,7 +8,7 @@ def fnv(b,h=B):
     for x in b: h=((h^x)*P)&M
     return h
 d=bytearray(open(sys.argv[1],'rb').read())
-assert d[OFF:OFF+2]==OLD, d[OFF:OFF+2].hex()
+assert d[OFF:OFF+2] in (OLD,NEW), d[OFF:OFF+2].hex()
 d[OFF:OFF+2]=NEW
 sh=bytearray(open(sys.argv[2],'rb').read())
 o,l=struct.unpack_from('<QQ',sh,0x10)
