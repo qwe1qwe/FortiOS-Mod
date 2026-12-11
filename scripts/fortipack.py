@@ -8,8 +8,8 @@ HDRLEN = 0x3b
 def main():
     src, dst, key, trailer = sys.argv[1], sys.argv[2], sys.argv[3].encode(), sys.argv[4]
     raw = open(ORIG, "rb").read()
-assert raw[:3] == b"\x1f\x8b\x08", ORIG+" ist kein Image"
-hdr = raw[:HDRLEN]
+    assert raw[:3] == b"\x1f\x8b\x08", ORIG+" ist kein Image"
+    hdr = raw[:HDRLEN]
     ct = open(src, "rb").read()[:P1]
     enc = enc_body(ct, key)
     co = zlib.compressobj(9, zlib.DEFLATED, -15)
