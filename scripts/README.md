@@ -2,6 +2,7 @@
 
 | Datei | Zweck |
 |---|---|
+| `forticrack_8.0.3.py` | kompletter Entschlüsseler: Outer-XOR, ext3-Dump, `find_rsa`, `rsa_open`, `fort_rc4` |
 | `unpack.sh`, `decrypt_body.py`, `enc_body.py` | äußere Ebene entpacken/packen |
 | `fortipack.py`, `verify_roundtrip.py` | `.out` packen, Roundtrip prüfen |
 | `extract_flatkc_keys.py` | Pubkey und RC4-Key aus `flatkc` ziehen |
