@@ -25,7 +25,8 @@ Sonst `Wrong image for this model`. Header beim Packen aus dem Original überneh
 ## 4. Kernel: Ramdisk
 `identify_ramdisk_image` kennt nur romfs/cramfs/minix/ext2; Cpio läuft in einen Fallback mit
 `BLKGETSIZE/2`. Header `flatkc`: `0x04` = Cmdline-Länge, `0x58` = Längenfeld, `0x5c` = Cmdline.
-`ramdisk_size` 65536 → **262144**. Ohne das: `RAMDISK: incomplete write` → `VFS: Unable to mount root fs`.
+`ramdisk_size` 65536 → **262144**. Gesetzt werden beide Felder: `0x58` = Länge der Cmdline,
+`0x04` = `0x5c` + Cmdline-Länge (empirisch, im Boot verifiziert). Ohne das: `RAMDISK: incomplete write` → `VFS: Unable to mount root fs`.
 
 ## 5. Cpio
 `newc`, 4-Byte-Ausrichtung **nach** den Daten, `TRAILER!!!` als eigener Eintrag.
@@ -139,7 +140,7 @@ python3 - <<'EOF'
 d=open('decrypted.orig.bin','rb').read()
 open('dec.out','wb').write(d[:512]+open('p1.mod.ext3','rb').read()+d[268435968:])
 EOF
-python3 scripts/fortipack.py dec.out mod.out <outer-key> build/trailer.bin
+python3 scripts/fortipack.py dec.out mod.out <outer-key> build/trailer.bin <original.out>
 ~~~
 
 MBR (512 B) und Trailer (2334 B) stammen unverändert aus dem Original.
@@ -149,7 +150,7 @@ MBR (512 B) und Trailer (2334 B) stammen unverändert aus dem Original.
 | Prüfung | Erwartung |
 |---|---|
 | Pubkey-Roundtrip im Kernel | `dec == own_pub.der`, Padding null |
-| `flatkc.chk` | `m[19:51] == sha256(datei)` |
+| `flatkc.chk` | `m[-32:] == sha256(datei)` |
 | `rootfs`-Signatur | `sha True`, `rc4 True` |
 | `cpio -it` | `rc=0` |
 | gzip-Roundtrip | Ausgabe == Cpio |

@@ -14,5 +14,4 @@ forti-work.tar.gz
 scripts/rc4f
 
 # python
-__pycache__/
 *.pyc

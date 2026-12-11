@@ -5,7 +5,7 @@ Kompletter Durchlauf. Reihenfolge ist bindend, jede Stufe hat eine Prüfung.
 ## Voraussetzungen
 
 ~~~bash
-sudo apt install -y e2fsprogs cpio xz-utils musl-tools openssl python3
+sudo apt install -y e2fsprogs cpio xz-utils musl-tools openssl python3 xxd
 pip3 install --user --break-system-packages numpy
 gcc -O2 -o scripts/rc4f scripts/rc4f.c
 ~~~

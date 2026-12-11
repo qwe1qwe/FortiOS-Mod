@@ -5,6 +5,7 @@
 set -e
 W=${1:?workdir}; KEY=$2; PUB=$3; ORIG=$4
 [ -f "$ORIG" ] || { echo "Original-.out als 4. Argument noetig"; exit 1; }
+ORIG=$(cd "$(dirname "$ORIG")" && pwd)/$(basename "$ORIG")
 cd "$W"
 KEY=$(cd "$(dirname "$KEY")" && pwd)/$(basename "$KEY")
 PUB=$(cd "$(dirname "$PUB")" && pwd)/$(basename "$PUB")
@@ -40,7 +41,9 @@ python3 "$S/pack_flatkc.py" kc.base kern2.bin flatkc.new
 openssl dgst -sha256 -sign "$KEY" -out flatkc.chk.new flatkc.new
 openssl pkeyutl -verifyrecover -pubin -keyform DER -inkey "$PUB" -in flatkc.chk.new \
   -pkeyopt rsa_padding_mode:pkcs1 -out m.chk
-python3 -c "import hashlib,sys;m=open('m.chk','rb').read();sys.exit(0 if m[19:51]==hashlib.sha256(open('flatkc.new','rb').read()).digest() else 1)"
+if python3 -c "import hashlib,sys;m=open('m.chk','rb').read();sys.exit(0 if m[-32:]==hashlib.sha256(open('flatkc.new','rb').read()).digest() else 1)"; then
+  echo "ok: flatkc.chk"
+else echo "FEHLER: flatkc.chk"; exit 1; fi
 
 echo "[2] init"
 python3 "$S/patch_init.py" bx/bin/init bx/bin/init.shfla init.new init.shfla.new
