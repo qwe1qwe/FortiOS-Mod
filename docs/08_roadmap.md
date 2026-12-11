@@ -1,13 +1,20 @@
 # 08 – Roadmap
 
-1. Level-0-Test mit Mod: U->0, dann T. Schnell, reversibel, Wirksamkeit offen.
-2. flatkc-Check-Bypass (Hauptweg, falls 1 scheitert): Prüfroutine (ARM64) zu
-   filechecksum/Trailer lokalisieren, Branch/NOP. Dann rootfs + flatkc-Patch,
-   filechecksum für beide neu, packen. Risiko: Bootloader prüft evtl. weiter.
-3. Alternative: nur P1 per Recovery tauschen, P2 unangetastet.
-4. Perspektivisch: privater Key / Signatur.
+Die Hauptkette ist gelöst (`09`). Offen bleibt der letzte Boot-Schritt und die Härtung.
 
-## Sofort-Todo
-- get system status nach D-Boot -> 8.0.3?
-- Console-Name prüfen: cat /proc/cmdline, ls -l /dev/ttyS*.
-- Level-0 jetzt oder flatkc-RE.
+## Offen
+1. `mod13.out` flashen und Boot bis Login prüfen (Shell auf `ttyS0`, Dropbear 2222).
+2. `get system status` (muss build0253 zeigen), Schreibtest `/data2`.
+3. Prüfen, ob nach dem Boot weitere Prüfungen greifen (z. B. `fos_ima` im Betrieb).
+
+## Optional
+4. `.db.x` selbst als CMS signieren, statt das Gate zu NOPen — dann ist der Kernel-Patch
+   bei `0x7399a2` entbehrlich.
+5. `init.shfla` nicht nachrechnen, sondern mit dem Originalwerkzeug neu erzeugen, falls
+   ein Werkzeug dafür auftaucht.
+6. Signaturkette des Bootloaders selbst untersuchen (Level 0, `flatkc.chk`-Herkunft).
+
+## Sackgassen (nicht weiter verfolgen)
+- Trailer-Neusignatur ohne privaten Fortinet-Key.
+- Shell-Skript als `/sbin/init` (kein `/bin/sh` zum Exec-Zeitpunkt).
+- `set_inode_field size` vor `rm` (Inode wird neu vergeben).

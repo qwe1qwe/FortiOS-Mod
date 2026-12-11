@@ -7,15 +7,22 @@ Arbeit erfolgt an einer **Kopie** `p1.mod.ext3`; Original `p1.orig.ext3` bleibt.
 ## debugfs-Workflow (Inhalt + Inode-Größe)
 /```bash
 cp build/p1.orig.ext3 build/p1.mod.ext3
-debugfs -w -R "set_inode_field rootfs.gz size <NEWLEN>" build/p1.mod.ext3
 debugfs -w -R "rm rootfs.gz" build/p1.mod.ext3
 debugfs -w -R "write /tmp/rootfs.new.gz rootfs.gz" build/p1.mod.ext3
+debugfs -w -R "sif rootfs.gz mode 0100444" build/p1.mod.ext3
+debugfs -w -R "sif rootfs.gz uid 0" build/p1.mod.ext3
+debugfs -w -R "sif rootfs.gz gid 0" build/p1.mod.ext3
+debugfs -w -R "sif rootfs.gz dtime 0" build/p1.mod.ext3
 debugfs -R "dump rootfs.gz /tmp/check.gz" build/p1.mod.ext3
 sha256sum /tmp/check.gz /tmp/rootfs.new.gz   # muß gleich sein
 /```
-Danach `filechecksum` der Datei anpassen (Format `/rootfs.gz,CRC32,0x<neu>`), sonst
-Abbruch durch File-Integrity. In der Praxis ist die Flash-Blockade aber der
-Trailer/Signatur (kommt **vor** dem Boot).
+`set_inode_field size` vor dem `rm` ist wirkungslos, weil die Inode danach neu vergeben wird.
+`dtime 0` ist Pflicht, sonst meldet `e2fsck` „in use but dtime set".
+
+Danach `filechecksum` (`/rootfs.gz,CRC32,0x<neu>`) **und** `.db` (SHA512) nachziehen.
+
+Die Blockade liegt **nicht** vor dem Boot: geflasht wird durchgelaufen, der Abbruch passiert
+im Kernel und im Userspace (siehe `09`).
 
 ## Wichtige Größen
 - `P1 = 268435968` (MBR 512 + 256 MiB ext3)

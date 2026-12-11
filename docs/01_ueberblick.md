@@ -2,33 +2,38 @@
 
 ## Ziel
 Root-Shell auf `ttyS0` **vor** dem echten init, ohne Login, dauerhaft — durch
-modifiziertes rootfs in der Original-Firmware.
+modifiziertes rootfs in der Original-Firmware. Zusätzlich Dropbear auf Port 2222
+mit fest hinterlegtem root-Hash.
 
 ## Hardware
-- Modell: FortiGate 200F, Serial `FG200FT923925135`, BIOS `05000101`, PN `P25129-01`.
-- Auslieferung: v7.4.11 build2878 (GA.M), „Firmware Signature: certified".
-- Basisfirmware für den Mod: `FGT_200F-v8.0.3.F-build0253-FORTINET.out`.
-- Konsole: seriell 9600 8N1, RJ45-Console.
-- Arbeitsumgebung: WSL/Ubuntu auf Host, TFTP extern auf `192.168.1.254` (MGMT).
 
-## Ausgangslage
-`forticrack_8.0.3.py` ist reiner Entschlüsseler (kein Pack-Modus). Encrypt/Repack
-wurde eigenständig gebaut (`scripts/fortipack.py`) und byte-bewiesen.
+| | Gerät A (Repo-Ursprung) | Gerät B (aktueller Build) |
+|---|---|---|
+| Modell | FortiGate 200F | FortiGate 200F |
+| Seriennummer | FG200FT923925135 | FG200FT921901805 |
+| BIOS | 05000101 | 05000008 |
+| Auslieferung | v7.4.11 build2878 | v7.2.6 build1575 |
+| Konsole | seriell 9600 8N1 | seriell, RJ45 |
 
-## Stand
-Original 8.0.3 wird von der Box akzeptiert (Rückfallebene). Jeder Mod mit geändertem
-rootfs wird abgelehnt (`Wrong image for this model` bzw. Hänger bei
-`Initializing firmware ...`) — Signatur-/FIPS-Trailer-Ebene. Siehe `06`.
+Basis-Firmware für den Mod: `FGT_200F-v8.0.3.F-build0253-FORTINET.out`.
+Arbeitsumgebung: WSL/Ubuntu, TFTP extern.
 
 ## Träger der Modifikation
-`/sbin/init`-Wrapper (kein ELF-Patch):
 
-/```sh
-# /sbin/init
-#!/bin/sh
-( exec setsid sh -c 'while :; do sh -i </dev/ttyS0 >/dev/ttyS0 2>&1; sleep 1; done' ) &
-exec /sbin/init.real "\$@"
-/```
+`/sbin/init` als **statisch gelinkter ELF-Wrapper** (`musl-gcc -static -O2`), nicht als
+Shell-Skript. Grund: `/bin` existiert beim Exec von `/sbin/init` noch nicht — es wird erst
+von `init.real` aus `bin.tar.xz` entpackt. Ein `#!/bin/sh`-Skript scheitert mit ENOENT.
 
-`/sbin/init.real` = Original-init. Console-Namen bei Bedarf prüfen
-(`/proc/cmdline`, `ls -l /dev/ttyS*`).
+Der Wrapper:
+
+1. `fork()` → Kind wird Helfer (eigenes `setsid`, wartet auf `/bin/sh`, startet
+   `/bin/db-start` und eine Shell auf `/dev/ttyS0`, schläft endlos).
+2. Elternprozess `execv("/sbin/init.real", argv)` — damit wird `init.real` PID 1 und
+   beendet sich nicht; sonst `Attempted to kill init`.
+
+`/sbin/init.real` = Original-init (47 192 B, PIE). Es enthält auch den Shuffler für
+`/bin/init`; Details in `09`.
+
+## Stand
+Flashen, Bootloader, Kernel-IMA und Userspace-Prüfung sind gelöst (`mod13.out`).
+Die frühere Aussage „jeder Mod wird abgelehnt, Signatur-/FIPS-Ebene" ist überholt.
