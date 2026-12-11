@@ -17,6 +17,6 @@ while True:
     i=(off+size+3)&~3
     if name=='TRAILER!!!': break
 assert done==set(repl), set(repl)-done
-assert i==len(d), 'Quelllaenge nicht erreicht'
+assert d[i:].strip(b'\0')==b'', 'Rest nach TRAILER nicht null'
 open(sys.argv[2],'wb').write(out)
 print('ersetzt:', ', '.join(sorted(done)), 'groesse', len(out))

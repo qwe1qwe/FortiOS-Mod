@@ -3,7 +3,7 @@
 Nutzung: extract_flatkc_keys.py <flatkc>   (schreibt nach keys/)"""
 import sys, os, subprocess, importlib.util
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,"..")
-spec=importlib.util.spec_from_file_location("fc",os.path.join(ROOT,"..","forticrack_8.0.3.py"))
+spec=importlib.util.spec_from_file_location("fc",os.path.join(HERE,"forticrack_8.0.3.py"))
 fc=importlib.util.module_from_spec(spec); spec.loader.exec_module(fc)
 kc=open(sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,"..","forti","backup","flatkc"),"rb").read()
 kern=fc.kernel_raw(kc)

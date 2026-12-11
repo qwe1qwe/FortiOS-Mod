@@ -3,7 +3,8 @@
 # Nutzung: build.sh <workdir> <own.key> <own_pub.der>
 # Erwartet im workdir: dec.bin p1.ext3 trailer.bin rootfs.cpio
 set -e
-W=${1:?workdir}; KEY=$2; PUB=$3
+W=${1:?workdir}; KEY=$2; PUB=$3; ORIG=$4
+[ -f "$ORIG" ] || { echo "Original-.out als 4. Argument noetig"; exit 1; }
 cd "$W"
 KEY=$(cd "$(dirname "$KEY")" && pwd)/$(basename "$KEY")
 PUB=$(cd "$(dirname "$PUB")" && pwd)/$(basename "$PUB")
@@ -13,6 +14,9 @@ OUTER=$(tr -d '\n' < "$S/../keys/rc4.key")
 
 [ -x "$S/rc4f" ] || { echo "scripts/rc4f fehlt: gcc -O2 -o scripts/rc4f scripts/rc4f.c"; exit 1; }
 [ "$(stat -c%s "$PUB")" = 270 ] || { echo "Pubkey nicht 270 Byte"; exit 1; }
+[ "$(openssl rsa -in "$KEY" -modulus -noout | cut -d= -f2)" = \
+  "$(openssl rsa -RSAPublicKey_in -inform DER -in "$PUB" -modulus -noout | cut -d= -f2)" ] \
+  || { echo "Key und Pubkey passen nicht zusammen"; exit 1; }
 for f in dec.bin p1.ext3 trailer.bin rootfs.cpio; do
   [ -f "$f" ] || { echo "fehlt: $f"; exit 1; }
 done
@@ -34,7 +38,7 @@ python3 "$S/patch_kernel.py" kern.bin "$PUB" kern2.bin
 python3 "$S/patch_cmdline.py" flatkc.orig ramdisk_size=65536 ramdisk_size=262144 kc.base
 python3 "$S/pack_flatkc.py" kc.base kern2.bin flatkc.new
 openssl dgst -sha256 -sign "$KEY" -out flatkc.chk.new flatkc.new
-openssl pkeyutl -verifyrecover -pubin -inkey "$PUB" -in flatkc.chk.new \
+openssl pkeyutl -verifyrecover -pubin -keyform DER -inkey "$PUB" -in flatkc.chk.new \
   -pkeyopt rsa_padding_mode:pkcs1 -out m.chk
 python3 -c "import hashlib,sys;m=open('m.chk','rb').read();sys.exit(0 if m[19:51]==hashlib.sha256(open('flatkc.new','rb').read()).digest() else 1)"
 
@@ -65,8 +69,8 @@ cp p1.ext3 p1.mod.ext3
   db.new fc.new hash_bin.new
 
 echo "[6] Montage"
-"$S/assemble.sh" dec.bin p1.mod.ext3 mod.out "$OUTER" trailer.bin
+"$S/assemble.sh" dec.bin p1.mod.ext3 mod.out "$OUTER" trailer.bin "$ORIG"
 
 echo "[7] Gegenprobe"
-"$S/verify_all.sh" mod.out rootfs.new.cpio flatkc.new "$S/forticrack_8.0.3.py"
+"$S/verify_all.sh" mod.out rootfs.new.cpio flatkc.new "$S/forticrack_8.0.3.py" "$PUB" p1.mod.ext3
 echo "fertig: $W/mod.out"

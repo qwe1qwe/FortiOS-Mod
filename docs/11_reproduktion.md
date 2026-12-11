@@ -6,6 +6,7 @@ Kompletter Durchlauf. Reihenfolge ist bindend, jede Stufe hat eine Prüfung.
 
 ~~~bash
 sudo apt install -y e2fsprogs cpio xz-utils musl-tools openssl python3
+pip3 install --user --break-system-packages numpy
 gcc -O2 -o scripts/rc4f scripts/rc4f.c
 ~~~
 
@@ -67,9 +68,9 @@ TFTP, Menü `T`, Auswahl `R`. Konsole mitlesen. Rückfallebene: Slot `B`, Origin
 
 ## `build.sh`
 
-`scripts/build.sh <workdir> <own.key> <own_pub.der>` erledigt ab Stufe 0 alles selbst:
+`scripts/build.sh <workdir> <own.key> <own_pub.der> <original.out>` erledigt ab Stufe 0 alles selbst:
 Auspacken, Kernel-`gunzip`, Tarball-Member, Wrapper bauen, alle Patches, Prüfdateien,
 Ext3, Montage, Gegenprobe. Voraussetzungen: `dec.bin`, `p1.ext3`, `trailer.bin`,
-`rootfs.cpio` liegen im workdir, `scripts/rc4f` ist gebaut, der Pubkey hat 270 Byte.
+`rootfs.cpio` liegen im workdir, die Original-`.out` ist erreichbar, `scripts/rc4f` ist gebaut, der Pubkey hat 270 Byte.
 
 Bricht bei jeder fehlgeschlagenen Prüfung ab (`set -e` plus explizite Vergleiche).

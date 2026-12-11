@@ -6,7 +6,7 @@ Ziel: eigenes rootfs (Root-Shell auf serieller Konsole, Dropbear) in
 
 > **Status 2026-12-11:** Der Flash funktioniert. Bootloader, Kernel-IMA und die
 > Userspace-Prüfung sind vollständig aufgerollt und umgangen. Offen ist nur noch
-> der letzte Boot-Schritt (`mod13.out` gebaut, Flash steht aus).
+> der letzte Boot-Schritt (`mod.out` gebaut, Flash steht aus).
 >
 > Die frühere Annahme „FIPS-Trailer-Signatur blockt" ist **widerlegt** — der Trailer
 > bleibt unverändert, geflasht wird trotzdem. Siehe `docs/06`.
