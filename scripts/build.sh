@@ -10,7 +10,7 @@ cd "$W"
 KEY=$(cd "$(dirname "$KEY")" && pwd)/$(basename "$KEY")
 PUB=$(cd "$(dirname "$PUB")" && pwd)/$(basename "$PUB")
 S=$(cd "$(dirname "$0")" && pwd)
-RC4=$(tr -d '\n' < "$S/../keys/rc4_rootfs.key")
+RC4=$(xxd -p -c 256 "$S/../keys/rc4_rootfs.key")
 OUTER=$(tr -d '\n' < "$S/../keys/rc4.key")
 
 [ -x "$S/rc4f" ] || { echo "scripts/rc4f fehlt: gcc -O2 -o scripts/rc4f scripts/rc4f.c"; exit 1; }
