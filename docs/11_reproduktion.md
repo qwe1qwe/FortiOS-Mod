@@ -65,10 +65,11 @@ Prüfung: `e2fsck -fn` still, Rückdumps hashgleich.
 
 TFTP, Menü `T`, Auswahl `R`. Konsole mitlesen. Rückfallebene: Slot `B`, Original-`.out`.
 
-## Abweichungen von `build.sh`
+## `build.sh`
 
-Das Skript ist ein Gerüst. Nicht automatisiert sind: Auspacken des Tarballs,
-Bereitstellen von `kern.bin` (`gunzip` ab `0x200`), `s-init.new` (`musl-gcc -static -O2`
-aus `scripts/s-init.c`), `sig.bin` (`rootfs.gz.chk`) und das Setzen der Prüfeinträge für
-`/bin/init`, `/bin/init.shfla`, `/sbin/init`, `/bin/db`, `/bin/db-start` und die Hostkeys
-über `update_hashbin.py`.
+`scripts/build.sh <workdir> <own.key> <own_pub.der>` erledigt ab Stufe 0 alles selbst:
+Auspacken, Kernel-`gunzip`, Tarball-Member, Wrapper bauen, alle Patches, Prüfdateien,
+Ext3, Montage, Gegenprobe. Voraussetzungen: `dec.bin`, `p1.ext3`, `trailer.bin`,
+`rootfs.cpio` liegen im workdir, `scripts/rc4f` ist gebaut, der Pubkey hat 270 Byte.
+
+Bricht bei jeder fehlgeschlagenen Prüfung ab (`set -e` plus explizite Vergleiche).
