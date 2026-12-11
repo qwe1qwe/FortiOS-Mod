@@ -1,0 +1,8 @@
+#!/bin/sh
+# root-Hash setzen, Dropbear auf 2222 starten
+mkdir -p /data/etc /data/run
+printf 'root:%s:19000:0:99999:7:::\n' \
+  '$6$7s/bySdWRikXtDyy$ihJ/yJ7MWiockPocTYuYZDhyMF/Vs5dr3FbcIVeNQpWVbXZd893aWxwEGyE0vR4Fz4rckODSs0x1a1kuLCjcr.' \
+  > /data/etc/shadow
+chmod 600 /data/etc/shadow
+exec /bin/db -r /bin/hostkey_rsa -r /bin/hostkey_ed25519 -p 2222 -P /data/run/db.pid -F

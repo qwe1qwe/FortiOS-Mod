@@ -15,6 +15,8 @@
 | `write_ext3.sh` | Ext3-Dateien schreiben, `e2fsck` |
 | `assemble.sh` | MBR + Ext3 + Trailer, packen |
 | `verify_all.sh` | Cpio-Hash, Kernel-Hash, gzip-Kopf |
+| `gen_own_key.sh`, `patch_cmdline.py`, `pack_flatkc.py`, `pack_body.py`, `sign_rootfs.sh`, `update_hashbin.py`, `build.sh` | restliche Bauschritte |
+| `s-init.c`, `db-start` | Quellen für `/sbin/init` und `/bin/db-start` |
 
 Alle Pfade sind Argumente; die Skripte ändern nichts am Original.
 
