@@ -12,3 +12,7 @@ forti-work.tar.gz
 
 # kompiliert, siehe scripts/README.md
 scripts/rc4f
+
+# python
+__pycache__/
+*.pyc

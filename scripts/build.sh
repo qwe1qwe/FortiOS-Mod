@@ -1,6 +1,6 @@
 #!/bin/sh
 # Vollstaendiger Bau ab entpacktem Image.
-# Nutzung: build.sh <workdir> <own.key> <own_pub.der>
+# Nutzung: build.sh <workdir> <own.key> <own_pub.der> <original.out>
 # Erwartet im workdir: dec.bin p1.ext3 trailer.bin rootfs.cpio
 set -e
 W=${1:?workdir}; KEY=$2; PUB=$3; ORIG=$4
