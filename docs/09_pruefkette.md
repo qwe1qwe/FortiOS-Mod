@@ -70,6 +70,101 @@ Prüfwert muss stimmen. `.shfla`-Struktur: 24-B-Sätze `{off,size,ptr}`, dann 16
 (FGT-Variante); ohne das ist die Ausgabe falsch, der Roundtrip-Selbsttest aber grün.
 Immer gegen bekanntes Klartextmaterial prüfen.
 
+## 9. Schlüsselmaterial
+
+| Wert | Wo |
+|---|---|
+| Outer-XOR `e2PJ1SiPrELP0JthiSAY1CMem7Nn72zJ` | `keys/rc4.key` |
+| FORT-RC4 `c4074b3f…be5fd` | `keys/rc4_rootfs.key`, Quelle: Signaturblock `@0xE0` |
+| Seed `ccf2e3e9…fc5e` | `flatkc` `@0x74dd20` |
+
+Eigenes Paar (privater Teil bleibt lokal, nicht ins Repo):
+
+~~~bash
+openssl genrsa -out own.key 2048
+openssl rsa -in own.key -RSAPublicKey_out -outform DER -out own_pub.der
+ls -l own_pub.der            # muss exakt 270 Byte sein
+openssl rsa -RSAPublicKey_in -in own_pub.der -modulus -noout > m1
+openssl rsa -in own.key -modulus -noout > m2; cmp m1 m2 && echo modulus ok
+~~~
+
+PKCS#1 (`30 82 01 0a 02 82 01 01 00 …`), nicht SPKI. Länge 270 ist zwingend.
+
+## 10. Wrapper `/sbin/init`
+
+Statisch gelinkt, kein INTERP, `argv[0]="sh"` (nicht `-sh`, sonst Dispatcher-Fehler):
+
+~~~c
+static void on_tty(const char *p, char *const a[]){
+  setsid(); int fd=open("/dev/ttyS0",O_RDWR);
+  if(fd>=0){dup2(fd,0);dup2(fd,1);dup2(fd,2); if(fd>2) close(fd);}
+  execv(p,a); _exit(127);
+}
+static void helper(void){
+  struct stat st; setsid();
+  for(;;){ if(stat("/bin/sh",&st)==0) break; sleep(1); }
+  if(fork()==0){ char *a[]={"/bin/db-start",0}; on_tty("/bin/db-start",a); }
+  if(fork()==0){ char *a[]={"sh",0}; on_tty("/bin/sh",a); }
+  for(;;) sleep(3600);
+}
+int main(int argc, char **argv){
+  if(fork()==0) helper();
+  execv("/sbin/init.real", argv); _exit(127);
+}
+~~~
+
+`musl-gcc -static -O2 -o s-init.new s-init.c`, Prüfung
+`readelf -lW s-init.new | grep -ci interp` → `0`.
+
+## 11. `bin.tar.xz`
+
+Beide Dateien ersetzen: `./bin/init` (gepatcht) und `./bin/init.shfla` (neu gerechnet).
+Größenfeld je Member anpassen, Reihenfolge und übrige Member unverändert, `xz -9`.
+Gegenprobe: `tar -xJf … -O ./bin/init | sha256sum` == Hash der Quelldatei.
+
+## 12. Dateien im Ext3
+
+Alle mit Modus `0100444`, uid 0, gid 0, danach `sif <pfad> dtime 0`:
+
+`flatkc`, `flatkc.chk`, `rootfs.gz`, `rootfs.gz.chk`, `.db`, `filechecksum`, `hash_bin.sha256`
+
+- `.db`: Einträge `/rootfs.gz`, `/flatkc`, `/hash_bin.sha256` mit `time`, `size`, SHA512.
+- `hash_bin.sha256`: Format `<sha256>` + **zwei Leerzeichen** + Pfad.
+
+## 13. Montage
+
+~~~bash
+python3 - <<'EOF'
+d=open('decrypted.orig.bin','rb').read()
+open('dec.out','wb').write(d[:512]+open('p1.mod.ext3','rb').read()+d[268435968:])
+EOF
+python3 scripts/fortipack.py dec.out mod.out <outer-key> build/trailer.bin
+~~~
+
+MBR (512 B) und Trailer (2334 B) stammen unverändert aus dem Original.
+
+## 14. Prüfliste vor dem Flash
+
+| Prüfung | Erwartung |
+|---|---|
+| Pubkey-Roundtrip im Kernel | `dec == own_pub.der`, Padding null |
+| `flatkc.chk` | `m[19:51] == sha256(datei)` |
+| `rootfs`-Signatur | `sha True`, `rc4 True` |
+| `cpio -it` | `rc=0` |
+| gzip-Roundtrip | Ausgabe == Cpio |
+| `e2fsck -fn` | keine Meldung |
+| Rückdumps | hashgleich mit Quelle |
+| `forticrack` auf Ergebnis | `sha verified`, Cpio-Hash gleich |
+
+## 15. Fallstricke
+
+- `/tmp` ist ein tmpfs mit 3,9 GB; große Zwischenstände dort laufen schnell voll.
+- NTFS: kein `chmod`, Rechte nur über `debugfs sif`.
+- Gzip-Kopf des Rootfs byte-identisch halten: `1f8b0800000000000203`.
+- `flatkc`: Header `0x200` aus dem Original übernehmen, gzip mit mtime 0 und XFL 2.
+- `debugfs`: `rm`, `write`, `sif` in einem Durchgang.
+- Nur mit `R` flashen. Rückfallebene: Slot B, Original-`.out` per TFTP.
+
 ## Reihenfolge beim Bau
 Kernel patchen → `flatkc` packen → `.chk` signieren → `init` patchen → `.shfla` neu rechnen →
 Tarball → Cpio → gzip → RC4 → Signatur → Prüfdateien → Ext3 → `e2fsck -fn` → Rückdumps →
