@@ -27,7 +27,7 @@ mkdir -p bx
 tar -xJf bin.tar.xz -C bx ./bin/init ./bin/init.shfla ./bin/db ./bin/db-start \
     ./bin/hostkey_rsa ./bin/hostkey_ed25519
 musl-gcc -static -O2 -o s-init.new "$S/s-init.c"
-readelf -lW s-init.new | grep -qi interp && { echo "Wrapper nicht statisch"; exit 1; }
+if readelf -lW s-init.new | grep -qi interp; then echo "Wrapper nicht statisch"; exit 1; fi
 
 echo "[1] Kernel"
 python3 "$S/patch_kernel.py" kern.bin "$PUB" kern2.bin
