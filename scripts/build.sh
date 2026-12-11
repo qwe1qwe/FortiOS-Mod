@@ -24,7 +24,7 @@ done
 
 echo "[0] Auspacken"
 debugfs -R "dump /flatkc flatkc.orig" p1.ext3 2>/dev/null
-debugfs -R "dump /bin.tar.xz bin.tar.xz" p1.ext3 2>/dev/null
+cpio -i --to-stdout bin.tar.xz < rootfs.cpio > bin.tar.xz
 debugfs -R "dump /.db db" p1.ext3 2>/dev/null
 debugfs -R "dump /hash_bin.sha256 hash_bin.sha256" p1.ext3 2>/dev/null
 for f in flatkc.orig bin.tar.xz db hash_bin.sha256; do [ -s "$f" ] || { echo "dump fehlgeschlagen: $f"; exit 1; }; done
