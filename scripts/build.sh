@@ -27,6 +27,7 @@ debugfs -R "dump /flatkc flatkc.orig" p1.ext3 2>/dev/null
 debugfs -R "dump /bin.tar.xz bin.tar.xz" p1.ext3 2>/dev/null
 debugfs -R "dump /.db db" p1.ext3 2>/dev/null
 debugfs -R "dump /hash_bin.sha256 hash_bin.sha256" p1.ext3 2>/dev/null
+for f in flatkc.orig bin.tar.xz db hash_bin.sha256; do [ -s "$f" ] || { echo "dump fehlgeschlagen: $f"; exit 1; }; done
 tail -c +513 flatkc.orig | gunzip > kern.bin
 mkdir -p bx
 tar -xJf bin.tar.xz -C bx ./bin/init ./bin/init.shfla ./bin/db ./bin/db-start \
