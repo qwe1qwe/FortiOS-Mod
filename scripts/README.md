@@ -17,3 +17,15 @@
 | `verify_all.sh` | Cpio-Hash, Kernel-Hash, gzip-Kopf |
 
 Alle Pfade sind Argumente; die Skripte ändern nichts am Original.
+
+## Herkunft
+
+`forticrack_8.0.3.py` leitet sich von [BishopFox/forticrack](https://github.com/BishopFox/forticrack)
+ab; der Dateikopf nennt zusätzlich `hacefresko/forticrack_v8`. Für 8.0.3 stark verändert:
+andere XOR-Variante, Gzip-Kopf-Behandlung, `find_rsa`, `rsa_open`, `fort_rc4`. Im Original
+steht keine Lizenzangabe — vor Weitergabe prüfen.
+
+## rc4f
+
+`rc4f` ist kompiliert und steht in `.gitignore`. Einmalig bauen:
+`gcc -O2 -o scripts/rc4f scripts/rc4f.c`
