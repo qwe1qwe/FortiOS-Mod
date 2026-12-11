@@ -1,0 +1,11 @@
+# grosse Binaries nicht einchecken
+*.out
+*.bin
+*.gz
+*.ext3
+*.cpio
+build/
+work/
+forti/
+__pycache__/
+forti-work.tar.gz
