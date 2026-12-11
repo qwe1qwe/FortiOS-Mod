@@ -66,7 +66,8 @@ Prüfwert muss stimmen. `.shfla`-Struktur: 24-B-Sätze `{off,size,ptr}`, dann 16
 
 ## 8. Werkzeug
 `fort_rc4` in Python ist für 99 MB zu langsam. `rc4f.c` (`gcc -O2`) ersetzt es:
-`./rc4f <keyhex> <in> <out>`. **Achtung:** nach dem Key-Scheduling muss `j=0` gesetzt werden
+`./rc4f <keyhex> <in> <out>`. Das Binary ist nicht eingecheckt —
+vorher `gcc -O2 -o scripts/rc4f scripts/rc4f.c` bauen. **Achtung:** nach dem Key-Scheduling muss `j=0` gesetzt werden
 (FGT-Variante); ohne das ist die Ausgabe falsch, der Roundtrip-Selbsttest aber grün.
 Immer gegen bekanntes Klartextmaterial prüfen.
 
