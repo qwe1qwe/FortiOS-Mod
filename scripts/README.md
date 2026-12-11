@@ -1,0 +1,18 @@
+# scripts/
+
+| Datei | Zweck |
+|---|---|
+| `unpack.sh`, `decrypt_body.py`, `enc_body.py` | äußere Ebene entpacken/packen |
+| `fortipack.py`, `verify_roundtrip.py` | `.out` packen, Roundtrip prüfen |
+| `extract_flatkc_keys.py` | Pubkey und RC4-Key aus `flatkc` ziehen |
+| `rc4f.c` | schneller FORT-RC4 (`gcc -O2 -o rc4f rc4f.c`) |
+| `patch_kernel.py` | eigener Pubkey `0x74dc00`, Gate `0x7399a2` NOPen |
+| `patch_init.py` | `89 c7` → `31 ff`, `.shfla`-Hash neu |
+| `fnv_shfla.py` | nur Hash neu rechnen |
+| `rebuild_tar.py`, `rebuild_cpio.py` | Member ersetzen, Größenfelder, Padding |
+| `update_checks.py` | `.db` und `filechecksum` nachziehen |
+| `write_ext3.sh` | Ext3-Dateien schreiben, `e2fsck` |
+| `assemble.sh` | MBR + Ext3 + Trailer, packen |
+| `verify_all.sh` | Cpio-Hash, Kernel-Hash, gzip-Kopf |
+
+Alle Pfade sind Argumente; die Skripte ändern nichts am Original.
