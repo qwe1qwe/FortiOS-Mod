@@ -21,7 +21,7 @@ python3 scripts/verify_roundtrip.py /tmp/mod.out /tmp/dec.mod2.bin
 ## Regeln
 - Fensterstart 512 (hinter MBR), nie 0.
 - ext3-Länge stets 268435456; P1 = 268435968.
-- trailer.bin vorerst unverändert (bekannte Blockade, 06).
+- trailer.bin bleibt unverändert. Das ist keine Blockade: die Trailer-Signatur wird beim Boot nicht geprüft, `06` führt die frühere Annahme als widerlegt.
 
 ## Sackgassen
 - decrypt_block nimmt nur 512 B -> blockweise aufrufen.

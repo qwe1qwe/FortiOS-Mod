@@ -71,6 +71,7 @@ Die Binärpfade (`/sbin/init`, `/bin/init`, `/bin/init.shfla`) stehen allein in
 `assemble.sh`, dann:
 
 ~~~bash
+# im workdir ausführen, nicht im Repo: die Hilfsdateien landen im cwd
 scripts/verify_all.sh mod.out rootfs.new.cpio flatkc.new scripts/forticrack_8.0.3.py \
   own_pub.der p1.mod.ext3 dec.bin flatkc.orig
 ~~~
