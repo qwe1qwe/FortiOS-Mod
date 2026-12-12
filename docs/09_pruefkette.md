@@ -44,6 +44,8 @@ Padding vor den Daten erzeugt einen Abbruch mitten in der Liste.
 
 `89 c7` → **`31 ff`** (`xor %edi,%edi`) = immer `exit(0)`.
 `mov al,1` reicht nicht, weil `exit` den Status in EDI nimmt.
+`patch_init.py` akzeptiert beide Ausgangswerte (`89c7` und bereits `31ff`), damit ein
+zweiter Lauf über ein schon gepatchtes `init` nicht scheitert.
 
 ## 7. Userspace: `.shfla`
 `/sbin/init.real`, `load_analysis` ab `0x3ef0`. Kopf der `init.shfla` (0x28 B):
@@ -68,7 +70,11 @@ Prüfwert muss stimmen. `.shfla`-Struktur: 24-B-Sätze `{off,size,ptr}`, dann 16
 ## 8. Werkzeug
 `fort_rc4` in Python ist für 99 MB zu langsam. `rc4f.c` (`gcc -O2`) ersetzt es:
 `./rc4f <keyhex> <in> <out>`. Das Binary ist nicht eingecheckt —
-vorher `gcc -O2 -o scripts/rc4f scripts/rc4f.c` bauen. **Achtung:** nach dem Key-Scheduling muss `j=0` gesetzt werden
+vorher `gcc -O2 -o scripts/rc4f scripts/rc4f.c` bauen. Die Dateien in `keys/` sind roh; `rc4f` erwartet Hex, also `xxd -p -c 256
+keys/rc4_rootfs.key`. `fortipack.py` nimmt dagegen den ASCII-String (`keys/rc4.key`) und
+kodiert selbst.
+
+**Achtung:** nach dem Key-Scheduling muss `j=0` gesetzt werden
 (FGT-Variante); ohne das ist die Ausgabe falsch, der Roundtrip-Selbsttest aber grün.
 Immer gegen bekanntes Klartextmaterial prüfen.
 
@@ -122,6 +128,9 @@ int main(int argc, char **argv){
 
 Beide Dateien ersetzen: `./bin/init` (gepatcht) und `./bin/init.shfla` (neu gerechnet).
 Größenfeld je Member anpassen, Reihenfolge und übrige Member unverändert, `xz -9`.
+
+`bin.tar.xz` liegt als Cpio-Mitglied in `rootfs.gz`, nicht im Ext3:
+`cpio -i --to-stdout bin.tar.xz < rootfs.cpio > bin.tar.xz`.
 Gegenprobe: `tar -xJf … -O ./bin/init | sha256sum` == Hash der Quelldatei.
 
 ## 12. Dateien im Ext3
@@ -132,6 +141,7 @@ Alle mit Modus `0100444`, uid 0, gid 0, danach `sif <pfad> dtime 0`:
 
 - `.db`: Einträge `/rootfs.gz`, `/flatkc`, `/hash_bin.sha256` mit `time`, `size`, SHA512.
 - `hash_bin.sha256`: Format `<sha256>` + **zwei Leerzeichen** + Pfad.
+- `/datafs.tar.gz` bleibt unverändert und wird von `update_checks.py` nur durchgetragen.
 
 ## 13. Montage
 
