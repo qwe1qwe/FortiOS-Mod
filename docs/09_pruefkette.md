@@ -166,7 +166,7 @@ MBR (512 B) und Trailer (2334 B) stammen unverändert aus dem Original.
 | gzip-Roundtrip | Ausgabe == Cpio |
 | `e2fsck -fn` | keine Meldung |
 | Rückdumps | hashgleich mit Quelle |
-| `forticrack` auf Ergebnis | `sha verified`, Cpio-Hash gleich |
+| `verify_all.sh` auf Ergebnis | `rc=0`, Ext3/MBR/Trailer gleich, Kopf unverändert |
 
 ## 15. Fallstricke
 

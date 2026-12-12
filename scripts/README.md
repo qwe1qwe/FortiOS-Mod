@@ -14,7 +14,7 @@
 | `update_checks.py` | `.db` und `filechecksum` nachziehen |
 | `write_ext3.sh` | Ext3-Dateien schreiben, `e2fsck` |
 | `assemble.sh` | MBR + Ext3 + Trailer, packen |
-| `verify_all.sh` | Cpio-Hash, Kernel-Hash, gzip-Kopf |
+| `verify_all.sh` | Gegenproben: Cpio-Hash, Kernel, `flatkc`-Kopf, Klartextlaenge, MBR, Ext3, Trailer, beide `.chk`, Prüfdateien |
 | `gen_own_key.sh`, `patch_cmdline.py`, `pack_flatkc.py`, `pack_body.py`, `sign_rootfs.sh`, `update_hashbin.py`, `build.sh` | restliche Bauschritte |
 | `s-init.c`, `db-start` | Quellen für `/sbin/init` und `/bin/db-start` |
 
