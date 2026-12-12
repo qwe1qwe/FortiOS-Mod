@@ -76,5 +76,5 @@ echo "[6] Montage"
 "$S/assemble.sh" dec.bin p1.mod.ext3 mod.out "$OUTER" trailer.bin "$ORIG"
 
 echo "[7] Gegenprobe"
-"$S/verify_all.sh" mod.out rootfs.new.cpio flatkc.new "$S/forticrack_8.0.3.py" "$PUB" p1.mod.ext3
+"$S/verify_all.sh" mod.out rootfs.new.cpio flatkc.new "$S/forticrack_8.0.3.py" "$PUB" p1.mod.ext3 dec.bin flatkc.orig
 echo "fertig: $W/mod.out"
