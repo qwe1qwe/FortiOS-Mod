@@ -14,5 +14,9 @@ Reihenfolge zum Lesen:
 
 Wichtig: Ältere Aussagen aus der Ursprungs-MD (`fortigate-200f-backdoor-projekt.md`)
 sind teils **überholt** und in `docs/` korrigiert. Siehe `notes/journal.md` für den Verlauf.
+
+Dasselbe gilt für die beiden Wurzeldateien `FortiOS-8.0.3-Custom-Build-Status.md` und
+`FortiOS-8.0.3-Custom-Build-Komplettdoku.md`: Archivstand 2026-12-11, Kandidaten
+`mod8`/`mod11`, überholt durch `mod.out` und `11`.
 10. `10_dropbear.md` – Dropbear, Hostkeys, db-start, root-Hash
 11. `11_reproduktion.md` – Durchlauf von Null mit Prüfungen

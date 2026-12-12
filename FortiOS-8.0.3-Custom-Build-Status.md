@@ -1,3 +1,8 @@
+> **Archivstand 2026-12-11.** Ursprungsdokument, teilweise überholt. Aktuell sind
+> `README.md` (Status), `docs/09_pruefkette.md` (Prüfkette) und `docs/11_reproduktion.md`
+> (Nachbau von Null). Die hier genannten Kandidaten `mod8.out`/`mod11.out` sind durch
+> `mod.out` ersetzt.
+
 # FortiOS 8.0.3 – Custom Build (FGT-200F) – Arbeitsstand
 
 Stand: 2026-12-11, Build-Kandidat `mod8.out` in Arbeit (mod7 geflasht, Panic reproduziert)

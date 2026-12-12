@@ -51,6 +51,7 @@ Danach 2334-B-FIPS-Trailer (Public-Keys + RSA-Signaturblöcke, unverändert).
 | `scripts/` | Werkzeuge (unpack/decrypt/enc/fortipack/verify) |
 | `keys/` | Public Keys (Kernel + Trailer) |
 | `notes/journal.md` | chronologisches Protokoll inkl. Sackgassen |
+| `FortiOS-8.0.3-Custom-Build-*.md` | Archivstand 2026-12-11, überholt durch `docs/` |
 
 ## Disclaimer
 
