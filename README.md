@@ -4,9 +4,12 @@ Reverse-Engineering- und Repack-Projekt für ein FortiGate 200F im Labor.
 Ziel: eigenes rootfs (Root-Shell auf serieller Konsole, Dropbear) in
 `FGT_200F-v8.0.3.F-build0253-FORTINET.out` einpflanzen, korrekt versiegeln, flashen.
 
-> **Status 2026-12-11:** Der Flash funktioniert. Bootloader, Kernel-IMA und die
-> Userspace-Prüfung sind vollständig aufgerollt und umgangen. Offen ist nur noch
-> der letzte Boot-Schritt (`mod.out` gebaut, Flash steht aus).
+> **Status 2026-12-12:** Bootloader, Kernel-IMA und Userspace-Prüfung sind vollständig
+> aufgerollt und umgangen. `mod.out` ist aus einer unveränderten Original-Basis
+> vollständig nachgebaut (`docs/11`, Abschnitt 8) und hat alle zwölf Gegenproben
+> bestanden — Ext3, MBR und Trailer byte-gleich, SHA256
+> `158a4d3dd89df591ce8a1dec0d6ee5a1585351c3a0a66472d6142da723485503`.
+> Offen ist allein der Flash des Mod-Images.
 >
 > Die frühere Annahme „FIPS-Trailer-Signatur blockt" ist **widerlegt** — der Trailer
 > bleibt unverändert, geflasht wird trotzdem. Siehe `docs/06`.
@@ -36,6 +39,8 @@ Danach 2334-B-FIPS-Trailer (Public-Keys + RSA-Signaturblöcke, unverändert).
 - Entpacken/Entschlüsseln, ext3 via `debugfs`, rootfs neu (FGT-RC4 + gzip), Rückeinbau.
 - Repack: XOR-Inverse + gzip + Trailer; Gegenprobe `no diff` gegen `dec.mod.bin`.
 - Flashen per TFTP mit `R`, Boot bis zur Userspace-Prüfung.
+- Vollständiger Nachbau von Null aus `chkpart.ext3` bis `mod.out`, zwölf Gegenproben
+  grün (`docs/11`, Abschnitt 8).
 - Kernel-Key, `.db`, `.db.x`, `hash_bin.sha256`, `filechecksum`, `.shfla` — siehe `docs/09`.
 
 ## Struktur

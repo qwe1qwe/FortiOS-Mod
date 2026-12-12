@@ -3,7 +3,7 @@
 Die Hauptkette ist gelöst (`09`). Offen bleibt der letzte Boot-Schritt und die Härtung.
 
 ## Offen
-1. `mod13.out` flashen und Boot bis Login prüfen (Shell auf `ttyS0`, Dropbear 2222).
+1. `mod.out` flashen (129032976 B, SHA256 `158a4d3d…`) und Boot bis Login prüfen (Shell auf `ttyS0`, Dropbear 2222).
 2. `get system status` (muss build0253 zeigen), Schreibtest `/data2`.
 3. Prüfen, ob nach dem Boot weitere Prüfungen greifen (z. B. `fos_ima` im Betrieb).
 
