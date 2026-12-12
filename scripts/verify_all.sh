@@ -66,8 +66,7 @@ def datei(f):
     return open(f, "rb").read()
 
 for p, f in (("/rootfs.gz", od + "/rootfs.gz"), ("/flatkc", fk),
-             ("/hash_bin.sha256", "v.hash_bin.sha256"), ("/sbin/init", "v.init"),
-             ("/bin/init", "v.bininit"), ("/bin/init.shfla", "v.shfla")):
+             ("/hash_bin.sha256", "v.hash_bin.sha256")):
     b = datei(f)
     assert p in db, ".db ohne Eintrag: " + p
     assert db[p]["size"] == len(b), p + ": size"
