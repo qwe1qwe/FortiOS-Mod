@@ -12,8 +12,12 @@ d=bytearray(open(sys.argv[1],'rb').read())
 if d[OFF:OFF+len(NEW)]!=NEW:
     assert d[OFF:OFF+2] in (OLD,OLD2), d[OFF:OFF+2].hex()
     d[OFF:OFF+len(NEW)]=NEW
+J=0x2d9779
+if d[J:J+6]!=b'\x90'*6:
+    assert d[J:J+2]==bytes.fromhex('0f88'), d[J:J+2].hex()
+    d[J:J+6]=b'\x90'*6
 sh=bytearray(open(sys.argv[2],'rb').read())
 o,l=struct.unpack_from('<QQ',sh,0x10)
 sh[0x20:0x28]=fnv(bytes(d[o:o+l])).to_bytes(8,'little')
 open(sys.argv[3],'wb').write(d); open(sys.argv[4],'wb').write(sh)
-print('exit(1) erzwungen, hash neu')
+print('exit(1) erzwungen, js genullt, hash neu')
