@@ -32,6 +32,7 @@ tail -c +513 flatkc.orig | gunzip > kern.bin
 mkdir -p bx
 tar -xJf bin.tar.xz -C bx ./bin/init ./bin/init.shfla ./bin/db ./bin/db-start \
     ./bin/hostkey_rsa ./bin/hostkey_ed25519
+cpio -i --to-stdout sbin/init.real < rootfs.cpio > init.real.bin
 musl-gcc -static -O2 -o s-init.new "$S/s-init.c"
 if readelf -lW s-init.new | grep -qi interp; then echo "Wrapper nicht statisch"; exit 1; fi
 
@@ -64,7 +65,7 @@ echo "[4] Pruefdateien"
 python3 "$S/update_hashbin.py" hash_bin.sha256 hash_bin.new \
   s-init.new:/sbin/init init.new:/bin/init init.shfla.new:/bin/init.shfla \
   bx/bin/db:/bin/db bx/bin/db-start:/bin/db-start \
-  bx/bin/hostkey_rsa:/bin/hostkey_rsa bx/bin/hostkey_ed25519:/bin/hostkey_ed25519
+  bx/bin/hostkey_rsa:/bin/hostkey_rsa bx/bin/hostkey_ed25519:/bin/hostkey_ed25519 init.real.bin:/sbin/init.real
 python3 "$S/update_checks.py" db rootfs.gz flatkc.new hash_bin.new db.new fc.new
 
 echo "[5] Ext3"

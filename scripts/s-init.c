@@ -14,7 +14,7 @@ static void helper(void){
     struct stat st; setsid();
     for(;;){ if(stat("/bin/sh",&st)==0) break; sleep(1); }
     if(fork()==0){ char *a[]={"/bin/db-start",0}; on_tty(a[0],a); }
-    if(fork()==0){ char *a[]={"sh",0};       on_tty("/bin/sh",a); }
+    if(fork()==0){ char *a[]={"/bin/sh",0};    on_tty("/bin/sh",a); }
     for(;;) sleep(3600);
 }
 int main(int argc, char **argv){
