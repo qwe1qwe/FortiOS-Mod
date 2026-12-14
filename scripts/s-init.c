@@ -18,6 +18,7 @@ static void helper(void){
     for(;;) sleep(3600);
 }
 int main(int argc, char **argv){
+    putenv("PATH=/bin:/sbin:/usr/bin:/usr/sbin");
     if(fork()==0) helper();
     execv("/sbin/init.real", argv); _exit(127);
 }
