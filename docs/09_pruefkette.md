@@ -42,10 +42,21 @@ Padding vor den Daten erzeugt einen Abbruch mitten in der Liste.
 2d639f: call exit
 ~~~
 
-`89 c7` → **`31 ff`** (`xor %edi,%edi`) = immer `exit(0)`.
-`mov al,1` reicht nicht, weil `exit` den Status in EDI nimmt.
-`patch_init.py` akzeptiert beide Ausgangswerte (`89c7` und bereits `31ff`), damit ein
-zweiter Lauf über ein schon gepatchtes `init` nicht scheitert.
+Der Kindprozess ruft `ncfg_check_sysfile_integrity(1)` und dann `exit(eax)`. Der Elternteil
+prüft den Wait-Status mit `test %eax,%eax; jle` — **0 und negativ gelten als Fehler**.
+`exit(0)` hilft also nicht, es muss **1** sein; `mov al,1` reicht nicht, weil `exit` den
+Status in EDI nimmt und der Prüfaufruf EDI überschreibt.
+
+`patch_init.py` schreibt deshalb ab `0x2d639d` elf Byte:
+
+~~~
+2d639d: bf 01 00 00 00        mov    $0x1,%edi
+2d63a2: ff 15 68 db 4a 04    call   *0x44adb68(%rip)   # exit, um drei Byte verschoben
+~~~
+
+Der Versatz wurde von `0x44adb6b` auf `0x44adb68` korrigiert, weil `mov $0x1,%edi` fünf Byte
+braucht. Die Reste der alten Elf-Byte-NOP-Füllung dekodieren weiter als NOP. Ein bereits
+gepatchtes `init` wird erkannt und nicht erneut geschrieben.
 
 ## 7. Userspace: `.shfla`
 `/sbin/init.real`, `load_analysis` ab `0x3ef0`. Kopf der `init.shfla` (0x28 B):
